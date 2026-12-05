@@ -108,7 +108,7 @@ fun GoalDetailScreen(
 
     if (showContributeDialog) {
         GoalContributeDialog(
-            goalTitle = goal.title,
+            goal = goal,
             onConfirm = { amount ->
                 showContributeDialog = false
                 viewModel.contribute(goal, amount)
