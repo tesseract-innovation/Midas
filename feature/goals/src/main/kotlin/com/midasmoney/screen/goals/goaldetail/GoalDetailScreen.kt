@@ -183,11 +183,14 @@ private fun AddMoneyButton(
     Button(
         onClick = onClick,
         modifier =
+            // Inset padding must come before the fixed height: applied after it, the
+            // navigation bar inset is carved out of the 54dp instead of lifting the
+            // button above the system navigation buttons.
             modifier
+                .navigationBarsPadding()
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 24.dp)
-                .height(54.dp)
-                .navigationBarsPadding(),
+                .height(54.dp),
         shape = RoundedCornerShape(16.dp),
         colors =
             ButtonDefaults.buttonColors(
