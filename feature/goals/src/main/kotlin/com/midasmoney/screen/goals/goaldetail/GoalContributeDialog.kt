@@ -19,13 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.midasmoney.core.data.mock.Database
+import com.midasmoney.core.domain.model.Goal
 import com.midasmoney.core.resource.R
 import com.midasmoney.core.ui.preview.CustomPreview
 import com.midasmoney.core.ui.theme.MidasTheme
 
 @Composable
 fun GoalContributeDialog(
-    goalTitle: String,
+    goal: Goal,
     onConfirm: (Double) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -38,7 +40,7 @@ fun GoalContributeDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = goalTitle,
+                    text = goal.title,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -69,8 +71,9 @@ fun GoalContributeDialog(
         confirmButton = {
             TextButton(onClick = {
                 val amount = amountText.toDoubleOrNull()
-                if (amount == null || amount <= 0) {
-                    errorMessage = "Enter a valid amount"
+                val error = validateContribution(goal, amount)
+                if (error != null || amount == null) {
+                    errorMessage = error
                 } else {
                     onConfirm(amount)
                 }
@@ -94,7 +97,7 @@ fun GoalContributeDialog(
 private fun GoalContributeDialogPreview() {
     MidasTheme {
         GoalContributeDialog(
-            goalTitle = "Goal Title",
+            goal = Database.goalList.first(),
             onConfirm = {},
             onDismiss = {},
         )

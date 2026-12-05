@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.midasmoney.core.domain.model.Goal
 import com.midasmoney.core.domain.model.GoalContribution
+import com.midasmoney.core.domain.model.extension.toCurrency
 import com.midasmoney.core.util.UUID
 import com.midasmoney.domain.repository.IGoalContributionRepository
 import com.midasmoney.domain.repository.IGoalRepository
@@ -75,25 +76,29 @@ class GoalDetailViewModel
             goal: Goal,
             amount: Double,
         ) {
-            if (amount <= 0) {
-                _state.value = GoalDetailState.Error("Amount must be greater than zero")
+            validateContribution(goal, amount)?.let { error ->
+                _state.value = GoalDetailState.Error(error)
                 return
             }
             viewModelScope.launch(Dispatchers.IO) {
                 _state.value = GoalDetailState.Loading
-                val updated = goal.copy(progress = (goal.progress + amount).coerceAtMost(goal.amount))
-                repository.update(updated)
-                    .onSuccess {
-                        val contribution =
-                            GoalContribution(
-                                goalId = UUID(goal.id.toString()),
-                                amount = amount,
-                                date = Clock.System.now(),
-                            )
-                        contributionRepository.insert(contribution)
-                        _state.value = GoalDetailState.ContributeSuccess
-                    }
+                val contribution =
+                    GoalContribution(
+                        goalId = UUID(goal.id.toString()),
+                        amount = amount,
+                        date = Clock.System.now(),
+                    )
+                // Record the contribution first, then the progress: if either write
+                // fails, nothing is left half-applied, so the contribution history
+                // always adds up to the goal's progress.
+                contributionRepository.insert(contribution).onFailure { e ->
+                    _state.value = GoalDetailState.Error(e.message ?: "Failed to record contribution")
+                    return@launch
+                }
+                repository.update(goal.copy(progress = goal.progress + amount))
+                    .onSuccess { _state.value = GoalDetailState.ContributeSuccess }
                     .onFailure { e ->
+                        contributionRepository.delete(contribution)
                         _state.value = GoalDetailState.Error(e.message ?: "Failed to update goal")
                     }
             }
@@ -103,3 +108,26 @@ class GoalDetailViewModel
             _state.value = GoalDetailState.Idle
         }
     }
+
+/** Amount still missing to reach the goal (never negative). */
+fun Goal.remainingAmount(): Double = (amount - progress).coerceAtLeast(0.0)
+
+/**
+ * Returns an error message if [amount] can't be contributed to [goal], or null if it can.
+ * Contributions are rejected rather than silently capped, so the recorded amount is
+ * always exactly what the user entered.
+ */
+fun validateContribution(
+    goal: Goal,
+    amount: Double?,
+): String? {
+    val remaining = goal.remainingAmount()
+    return when {
+        amount == null || amount <= 0 -> "Enter a valid amount"
+        remaining <= 0.0 -> "This goal has already been reached"
+        amount > remaining + EPSILON -> "Maximum contribution is ${remaining.toCurrency()}"
+        else -> null
+    }
+}
+
+private const val EPSILON = 0.000001
