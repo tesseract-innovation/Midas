@@ -85,13 +85,26 @@ class AccountFormViewModel
                 accountRepository.insert(accountToPersist)
                     .onSuccess {
                         if (initialAmount != 0.0) {
-                            createBalanceTransaction(
-                                account = accountToPersist,
-                                amount = initialAmount,
-                                title = "Initial Balance",
-                                description = "Account opening balance",
-                                type = TransactionType.INITIAL_BALANCE,
-                            )
+                            val balanceResult =
+                                createBalanceTransaction(
+                                    account = accountToPersist,
+                                    amount = initialAmount,
+                                    title = "Initial Balance",
+                                    description = "Account opening balance",
+                                    type = TransactionType.INITIAL_BALANCE,
+                                )
+                            if (balanceResult.isFailure) {
+                                // Roll back the account so a retry doesn't create a duplicate
+                                // and the account never exists without its opening balance.
+                                accountRepository.deleteAccountById(accountToPersist.id.toString())
+                                hasSubmitted = false
+                                _formState.value =
+                                    AccountFormState.Error(
+                                        balanceResult.exceptionOrNull()?.message
+                                            ?: "Failed to record initial balance",
+                                    )
+                                return@launch
+                            }
                         }
                         Log.d(TAG, "Account created successfully")
                         _formState.value = AccountFormState.Success
@@ -119,13 +132,23 @@ class AccountFormViewModel
                     .onSuccess {
                         val delta = newBalance - account.balance.currentBalance
                         if (delta != 0.0) {
-                            createBalanceTransaction(
-                                account = account,
-                                amount = delta,
-                                title = "Balance Adjustment",
-                                description = "Manual balance correction",
-                                type = TransactionType.BALANCE_ADJUSTMENT,
-                            )
+                            val balanceResult =
+                                createBalanceTransaction(
+                                    account = account,
+                                    amount = delta,
+                                    title = "Balance Adjustment",
+                                    description = "Manual balance correction",
+                                    type = TransactionType.BALANCE_ADJUSTMENT,
+                                )
+                            if (balanceResult.isFailure) {
+                                hasSubmitted = false
+                                _formState.value =
+                                    AccountFormState.Error(
+                                        balanceResult.exceptionOrNull()?.message
+                                            ?: "Failed to record balance adjustment",
+                                    )
+                                return@launch
+                            }
                         }
                         Log.d(TAG, "Account updated successfully")
                         _formState.value = AccountFormState.Success
@@ -144,6 +167,8 @@ class AccountFormViewModel
         // Records an initial-balance or balance-adjustment amount as its own
         // transaction, then recomputes and persists the account's balance/income/
         // expense from the full transaction ledger so they stay consistent with it.
+        // Returns a failure (and leaves the account untouched) if the transaction
+        // can't be recorded, so callers can surface the error instead of reporting success.
         @OptIn(ExperimentalTime::class)
         private suspend fun createBalanceTransaction(
             account: Account,
@@ -151,7 +176,7 @@ class AccountFormViewModel
             title: String,
             description: String,
             type: TransactionType,
-        ) {
+        ): Result<Unit> {
             val transaction =
                 Transaction(
                     id = UUID.randomUUID(),
@@ -167,14 +192,16 @@ class AccountFormViewModel
                     time = Clock.System.getCurrentTime().toString(),
                     createAt = Clock.System.now(),
                 )
-            transactionRepository.insert(transaction)
-                .onFailure { e -> Log.e(TAG, "Failed to create $title transaction", e) }
+            transactionRepository.insert(transaction).onFailure { e ->
+                Log.e(TAG, "Failed to create $title transaction", e)
+                return Result.failure(e)
+            }
 
             val accountId = account.id.toString()
             val currentBalance = transactionRepository.getTotalAmountForAccount(accountId)
             val income = transactionRepository.getTotalIncome(accountId)
             val expense = transactionRepository.getTotalExpense(accountId)
-            accountRepository.update(
+            return accountRepository.update(
                 account.copy(
                     balance =
                         account.balance.copy(

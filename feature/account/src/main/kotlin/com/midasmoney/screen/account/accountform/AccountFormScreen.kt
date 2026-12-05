@@ -66,6 +66,7 @@ import com.midasmoney.core.ui.theme.MidasColors
 import com.midasmoney.core.ui.theme.MidasTheme
 import com.midasmoney.core.util.UUID
 import com.midasmoney.screen.account.AccountRoute
+import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -186,7 +187,7 @@ fun AccountFormScreen(
                                                 initialBalance = initialBalance,
                                                 currentBalance = initialBalance,
                                                 income = if (initialBalance > 0) initialBalance else 0.0,
-                                                expense = if (initialBalance < 0) initialBalance else 0.0,
+                                                expense = if (initialBalance < 0) abs(initialBalance) else 0.0,
                                             )
                                         },
                                     transactions = emptyList(),

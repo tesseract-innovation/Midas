@@ -27,7 +27,19 @@ interface TransactionDao : IDao<TransactionEntity> {
     @Query("DELETE FROM `transaction` WHERE accountId = :accountId")
     suspend fun deleteTransactionsByAccountId(accountId: String)
 
-    @Query("SELECT SUM(amount) FROM `transaction` WHERE accountId = :accountId")
+    // Expense-type amounts are stored as positive values, so they must be subtracted
+    // explicitly; balance-level types keep their sign. Mirrors the income/expense
+    // queries below so that balance == income - expense.
+    @Query(
+        """
+        SELECT SUM(
+            CASE
+                WHEN type IN ('WITHDRAWAL', 'FEES', 'REFUND', 'LOAN_PAYMENT', 'INTEREST', 'TAX', 'EXPENSE') THEN -ABS(amount)
+                ELSE amount
+            END
+        ) FROM `transaction` WHERE accountId = :accountId
+        """,
+    )
     fun getTotalAmountForAccount(accountId: String): Double
 
     // Balance-level types (INITIAL_BALANCE, BALANCE_ADJUSTMENT) aren't in the fixed
