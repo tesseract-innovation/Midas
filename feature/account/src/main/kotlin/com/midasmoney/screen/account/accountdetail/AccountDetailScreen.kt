@@ -196,6 +196,9 @@ private fun AccountDetailTopBar(
     )
 }
 
+private val ADD_BUTTON_HEIGHT = 54.dp
+private val ADD_BUTTON_VERTICAL_PADDING = 24.dp
+
 @Composable
 private fun AddTransactionButton(
     onClick: () -> Unit,
@@ -204,11 +207,14 @@ private fun AddTransactionButton(
     Button(
         onClick = onClick,
         modifier =
+            // Inset padding must come before the fixed height: applied after it, the
+            // navigation bar inset is carved out of the 54dp instead of lifting the
+            // button above the system navigation buttons.
             modifier
+                .navigationBarsPadding()
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 24.dp)
-                .height(54.dp)
-                .navigationBarsPadding(),
+                .padding(horizontal = 20.dp, vertical = ADD_BUTTON_VERTICAL_PADDING)
+                .height(ADD_BUTTON_HEIGHT),
         shape = RoundedCornerShape(16.dp),
         colors =
             ButtonDefaults.buttonColors(
@@ -249,7 +255,8 @@ private fun AccountDetailContent(
         AccountHeaderCard(account = account, totalBalance = totalBalance, accentColor = color, icon = icon)
         AccountStatsCard(income = income, expense = expense)
         TransactionsSection(transactions = transactions, onTransactionClick = onTransactionClick)
-        Spacer(modifier = Modifier.height(70.dp))
+        // Keeps the last transaction scrollable above the floating add button.
+        Spacer(modifier = Modifier.height(ADD_BUTTON_HEIGHT + ADD_BUTTON_VERTICAL_PADDING * 2))
     }
 }
 
