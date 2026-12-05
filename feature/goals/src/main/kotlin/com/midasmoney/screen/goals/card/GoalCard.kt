@@ -30,7 +30,6 @@ import com.midasmoney.core.domain.model.Goal
 import com.midasmoney.core.domain.model.converter.ColorConverter
 import com.midasmoney.core.domain.model.converter.IconConverter
 import com.midasmoney.core.domain.model.extension.toCurrency
-import com.midasmoney.core.resource.R.string.monthly
 import com.midasmoney.core.resource.R.string.of
 import com.midasmoney.core.resource.R.string.target
 import com.midasmoney.core.ui.preview.CustomPreview
@@ -133,12 +132,6 @@ fun GoalCard(
                         .clip(RoundedCornerShape(50)),
                 color = color,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            )
-
-            Text(
-                text = "${stringResource(monthly)}: ${goal.monthlyValue.toCurrency()}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

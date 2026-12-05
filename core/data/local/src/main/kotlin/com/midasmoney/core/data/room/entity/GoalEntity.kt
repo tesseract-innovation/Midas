@@ -24,6 +24,8 @@ data class GoalEntity(
     val color: Int,
     @ColumnInfo(name = "targetDate")
     val targetDate: String,
+    // Unused: kept so the schema stays at the current version. Removing it needs a
+    // real Room migration, since the database falls back to destructive migration.
     @ColumnInfo(name = "monthlyValue")
-    val monthlyValue: Double,
+    val monthlyValue: Double = 0.0,
 ) : IEntity

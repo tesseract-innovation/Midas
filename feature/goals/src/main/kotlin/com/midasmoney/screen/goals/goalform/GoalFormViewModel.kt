@@ -28,7 +28,6 @@ data class GoalFormData(
     val title: String = "",
     val description: String = "",
     val amount: Double = 0.0,
-    val monthlyValue: Double = 0.0,
     val icon: IconModel? = null,
     val color: Int? = null,
     val targetDate: LocalDate? = null,

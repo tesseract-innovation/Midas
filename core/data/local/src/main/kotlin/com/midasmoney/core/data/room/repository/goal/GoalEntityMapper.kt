@@ -20,7 +20,6 @@ object GoalEntityMapper : IGoalEntityMapper<GoalEntity> {
                 icon = IconModel(IconType.valueOf(icon)),
                 color = color,
                 targetDate = LocalDate.parse(targetDate),
-                monthlyValue = monthlyValue,
             )
         }
     }
@@ -36,7 +35,9 @@ object GoalEntityMapper : IGoalEntityMapper<GoalEntity> {
                 icon = icon.iconType.name,
                 color = color,
                 targetDate = targetDate.toString(),
-                monthlyValue = monthlyValue,
+                // Column kept only to avoid a schema change (the database uses
+                // destructive migration); no longer part of the domain model.
+                monthlyValue = 0.0,
             )
         }
     }
