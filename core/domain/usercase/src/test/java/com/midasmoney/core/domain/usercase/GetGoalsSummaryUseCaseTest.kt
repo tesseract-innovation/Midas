@@ -21,7 +21,6 @@ class GetGoalsSummaryUseCaseTest {
         icon = IconModel(IconType.MONEY),
         color = 0,
         targetDate = LocalDate(2026, 12, 31),
-        monthlyValue = 0.0,
     )
 
     @Test

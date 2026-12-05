@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.AddCircleOutline
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -222,7 +221,6 @@ private fun GoalDetailContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         GoalHeaderCard(goal = goal, accentColor = color, icon = icon)
-        GoalMonthlyContributionCard(goal = goal, accentColor = color)
         GoalProgressCard(goal = goal, progress = progress, accentColor = color)
         GoalContributionsCard(contributions = contributions, accentColor = color)
         Spacer(modifier = Modifier.height(100.dp))
@@ -333,48 +331,6 @@ private fun GoalProgressCard(
                 text = "${stringResource(R.string.target)}: ${goal.amount.toCurrency()}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MidasColors.Gray,
-            )
-        }
-    }
-}
-
-@Composable
-private fun GoalMonthlyContributionCard(
-    goal: Goal,
-    accentColor: Color,
-) {
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(
-                    imageVector = Icons.Outlined.CalendarMonth,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier =
-                        Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(accentColor.copy(alpha = 0.12f))
-                            .padding(8.dp),
-                )
-                Text(
-                    text = stringResource(R.string.monthly_target),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-            Text(
-                text = goal.monthlyValue.toCurrency(),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = accentColor,
             )
         }
     }

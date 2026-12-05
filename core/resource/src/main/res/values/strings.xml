@@ -61,7 +61,6 @@
     </string-array>
 
     <!-- goals -->
-    <string name="monthly">Monthly</string>
     <string name="target">Target</string>
     <string name="add_money">Add Money</string>
     <string name="of">of</string>
@@ -79,12 +78,10 @@
     <string name="label_goal_title">Title</string>
     <string name="label_goal_description">Description</string>
     <string name="label_goal_amount">Target Amount</string>
-    <string name="label_goal_monthly_value">Monthly Contribution</string>
     <string name="label_goal_target_date">Target Date</string>
     <string name="placeholder_goal_title">e.g., Emergency Fund</string>
     <string name="placeholder_goal_description">e.g., Save for emergencies</string>
     <string name="placeholder_goal_amount">0.00</string>
-    <string name="placeholder_goal_monthly_value">0.00</string>
     <string name="no_goals">No goals yet. Tap + to create one!</string>
     <string name="error_load_goals">Error loading goals</string>
     <string name="description_add_goal">Add Goal</string>

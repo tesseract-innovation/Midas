@@ -435,7 +435,6 @@ object Database {
                 progress = 2000.0,
                 icon = IconModel(IconConverter.getIconType(Icons.Filled.Savings)!!),
                 targetDate = LocalDate(2025, 2, 1),
-                monthlyValue = 500.0,
                 color = 0xFF6750A4.toInt(),
             ),
             Goal(
@@ -445,7 +444,6 @@ object Database {
                 progress = 750.0,
                 icon = IconModel(IconConverter.getIconType(Icons.Filled.Flight)!!),
                 targetDate = LocalDate(2025, 3, 1),
-                monthlyValue = 640.0,
                 color = 0xFF4CAF50.toInt(),
             ),
             Goal(
@@ -455,7 +453,6 @@ object Database {
                 progress = 4000.0,
                 icon = IconModel(IconConverter.getIconType(Icons.Filled.DirectionsCar)!!),
                 targetDate = LocalDate(2025, 4, 1),
-                monthlyValue = 231.0,
                 color = 0xFF2196F3.toInt(),
             ),
             Goal(
@@ -465,7 +462,6 @@ object Database {
                 progress = 1200.0,
                 icon = IconModel(IconConverter.getIconType(Icons.Filled.Money)!!),
                 targetDate = LocalDate(2025, 5, 1),
-                monthlyValue = 123.0,
                 color = 0xFFF44336.toInt(),
             ),
             Goal(
@@ -475,7 +471,6 @@ object Database {
                 progress = 3000.0,
                 icon = IconModel(IconConverter.getIconType(Icons.Filled.Home)!!),
                 targetDate = LocalDate(2025, 6, 1),
-                monthlyValue = 882.0,
                 color = 0xFFFF9800.toInt(),
             ),
         )

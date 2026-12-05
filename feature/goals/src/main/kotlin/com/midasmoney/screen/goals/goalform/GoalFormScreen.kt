@@ -82,7 +82,6 @@ fun GoalFormScreen(
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
-    var monthlyValue by remember { mutableStateOf("") }
     var selectedIcon by remember { mutableStateOf<IconType?>(null) }
     var selectedColor by remember { mutableStateOf<Color?>(null) }
     var targetDate by remember { mutableStateOf<LocalDate?>(null) }
@@ -104,7 +103,6 @@ fun GoalFormScreen(
             title = it.title
             description = it.description
             amount = it.amount.toString()
-            monthlyValue = it.monthlyValue.toString()
             selectedIcon = it.icon.iconType
             selectedColor = ColorConverter.aRgbToColor(it.color)
             targetDate = it.targetDate
@@ -180,7 +178,6 @@ fun GoalFormScreen(
                                     title = title,
                                     description = description,
                                     amount = amount.toDoubleOrNull() ?: 0.0,
-                                    monthlyValue = monthlyValue.toDoubleOrNull() ?: 0.0,
                                     icon = selectedIcon?.let { IconModel(it) },
                                     color = selectedColor?.toArgb(),
                                     targetDate = targetDate,
@@ -200,7 +197,6 @@ fun GoalFormScreen(
                                     icon = IconModel(selectedIcon!!),
                                     color = selectedColor!!.toArgb(),
                                     targetDate = targetDate!!,
-                                    monthlyValue = formData.monthlyValue,
                                 )
                             if (isEditMode) {
                                 viewModel.updateGoal(savedGoal)
@@ -277,17 +273,6 @@ fun GoalFormScreen(
                     },
                     label = { Text(stringResource(R.string.label_goal_amount)) },
                     placeholder = { Text(stringResource(R.string.placeholder_goal_amount)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    enabled = formState !is GoalFormState.Loading,
-                )
-
-                OutlinedTextField(
-                    value = monthlyValue,
-                    onValueChange = { monthlyValue = it },
-                    label = { Text(stringResource(R.string.label_goal_monthly_value)) },
-                    placeholder = { Text(stringResource(R.string.placeholder_goal_monthly_value)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

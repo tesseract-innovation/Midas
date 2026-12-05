@@ -13,6 +13,5 @@ data class Goal(
     val icon: IconModel,
     val color: Int,
     val targetDate: LocalDate,
-    val monthlyValue: Double,
     val id: UUID = UUID.randomUUID(),
 )
